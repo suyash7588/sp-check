@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>SP Connection Check</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--pri:#1f4e78;--pri2:#2f6aa3;--ink:#1d2433;--muted:#5b6577;--line:#d9dee7;--bg:#f2f4f8;
+--no:#c0392b;--nobg:#fdecea;--chk:#8a5a00;--chkbg:#fff4d6;--yes:#1e7b45;--yesbg:#e3f4ea}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;padding-bottom:76px}
+header{background:var(--pri);color:#fff;padding:12px 16px}
+header b{font-size:17px;display:block}header small{font-size:12px;opacity:.85}
+main{padding:12px;max-width:720px;margin:0 auto}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+h2{font-size:19px;margin:0 0 4px}h3{font-size:16px;margin:14px 0 6px}
+.help{color:var(--muted);font-size:14px;margin:0 0 12px;line-height:1.4}
+label{font-size:14px;font-weight:700;display:block;margin:12px 0 5px}
+label small{font-weight:400;color:var(--muted)}
+input,select{font:inherit;font-size:17px;padding:12px;border:1.5px solid var(--line);border-radius:9px;width:100%;background:#fff}
+input:focus,select:focus{outline:3px solid #b9d4f0;border-color:var(--pri2)}
+input.bad{border-color:var(--no);background:var(--nobg)}input.good{border-color:var(--yes)}
+.hint{font-size:13px;margin-top:4px;min-height:16px}.hint.bad{color:var(--no)}.hint.good{color:var(--yes)}
+.btn{display:block;width:100%;background:var(--pri);color:#fff;border:0;border-radius:10px;padding:15px;font:inherit;font-size:17px;font-weight:700;cursor:pointer;text-align:center;margin-top:12px}
+.btn.sec{background:#fff;color:var(--pri);border:2px solid var(--pri)}
+.btn.green{background:var(--yes)}
+.btn.small{display:inline-block;width:auto;padding:8px 14px;font-size:14px;margin:0}
+.btn.link{background:none;color:var(--pri2);padding:8px 0;font-weight:700;text-align:left;margin:0;width:auto;font-size:15px}
+.rowbtn{display:flex;gap:10px}.rowbtn .btn{flex:1}
+.tile{display:flex;align-items:center;gap:14px;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:18px;margin-bottom:12px;cursor:pointer;width:100%;font:inherit;text-align:left;color:var(--ink)}
+.tile:active{background:#eef4fb}
+.tile .ic{font-size:34px;width:48px;text-align:center}
+.tile b{font-size:18px;display:block}.tile span{font-size:14px;color:var(--muted)}
+.steps{display:flex;gap:4px;margin-bottom:12px}
+.steps div{flex:1;text-align:center;font-size:12px;color:var(--muted);padding-top:8px;border-top:5px solid var(--line)}
+.steps div.done{border-top-color:var(--yes);color:var(--yes)}.steps div.now{border-top-color:var(--pri);color:var(--pri);font-weight:700}
+.choice{display:block;border:2px solid var(--line);border-radius:10px;padding:12px;margin-bottom:8px;cursor:pointer;background:#fff;width:100%;text-align:left;font:inherit;color:var(--ink)}
+.choice b{display:block;font-size:16px}.choice span{font-size:13px;color:var(--muted)}
+.choice.on{border-color:var(--pri);background:#eef4fb}
+.mrow{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:10px;padding:12px;margin-bottom:8px;background:#fff}
+.mrow .n{font-weight:700;width:26px;color:var(--muted)}.mrow .t{flex:1}.mrow .t b{display:block}.mrow .t span{font-size:13px;color:var(--muted)}
+.medit{border:2px solid var(--pri);border-radius:12px;padding:12px;margin-bottom:10px;background:#fbfdff}
+.res{border-radius:12px;padding:14px;margin-bottom:12px;border:2px solid var(--line);background:#fff}
+.res.NO{border-color:var(--no);background:var(--nobg)}.res.CHECK{border-color:#e0a800;background:var(--chkbg)}.res.YES{border-color:var(--yes);background:var(--yesbg)}
+.res .head{font-size:18px;font-weight:700;margin-bottom:4px}
+.res.NO .head{color:var(--no)}.res.CHECK .head{color:var(--chk)}.res.YES .head{color:var(--yes)}
+.res .who{font-size:15px;margin-bottom:6px}.res .why{font-size:14.5px;line-height:1.45;margin-top:2px}
+.res .todo{font-size:14px;margin-top:8px;padding:8px 10px;background:#fff;border-radius:8px;line-height:1.4}
+.res .save{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:15px;font-weight:700}
+.res .save input{width:24px;height:24px;flex:none}
+.matches{font-size:13.5px;background:#fff;border-radius:8px;padding:4px 10px;margin-top:4px}
+.matches div{border-bottom:1px dashed var(--line);padding:6px 0}.matches div:last-child{border:0}
+.big3{display:flex;gap:8px;margin-bottom:12px}.big3 div{flex:1;text-align:center;border-radius:10px;padding:10px 4px;font-size:13px;font-weight:700}
+.big3 b{display:block;font-size:26px}
+.big3 .r{background:var(--nobg);color:var(--no)}.big3 .y{background:var(--chkbg);color:var(--chk)}.big3 .g{background:var(--yesbg);color:var(--yes)}
+.note{font-size:14px;background:#fffbe6;border:1px solid #f0d78a;padding:10px;border-radius:8px;margin:8px 0}
+.err{font-size:14px;background:var(--nobg);color:var(--no);padding:10px;border-radius:8px;margin:8px 0}
+.list{font-size:14.5px}.list div{padding:8px 0;border-bottom:1px solid var(--line)}
+.tick{display:flex;gap:10px;align-items:flex-start;font-size:15px;margin:12px 0}.tick input{width:24px;height:24px;flex:none}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#163a5a;z-index:5}
+nav button{flex:1;background:none;border:0;color:#cfe0f2;padding:13px 4px;font-size:15px;border-top:4px solid transparent}
+nav button.on{color:#fff;border-top-color:#ffc107;font-weight:700}
+.scr{display:none}.scr.on{display:block}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.thumbs img{width:70px;height:92px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+#busy{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:9;color:#fff;font-size:18px;text-align:center;padding:24px}
+.case{border:1.5px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;background:#fff;font-size:14.5px}
+.case b{font-size:16px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px;background:#e4e7ec;margin-right:4px}
+.tag.E{background:var(--no);color:#fff}
+
+/* ---- PC / wide screens ---- */
+@media (min-width:900px){
+ body{padding-bottom:0;font-size:16px}
+ header{display:flex;align-items:center;gap:24px;padding:0 24px;position:sticky;top:0;z-index:6}
+ header .ttl{padding:14px 0}
+ nav{position:static;background:none;flex:none;margin-left:auto;gap:4px}
+ nav button{flex:none;padding:18px 18px;border-top:0;border-bottom:4px solid transparent;cursor:pointer}
+ nav button.on{border-bottom-color:#ffc107}
+ main{max-width:1100px;padding:20px}
+ #s-home.on{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+ #s-home .tile{margin:0;padding:26px}
+ #s-home .card{grid-column:1/-1}
+ .two{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+ #results{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+ #results .res{margin:0}
+ .btn{width:auto;min-width:200px;display:inline-block;padding:13px 26px}
+ .btn.small,.btn.link{min-width:0}
+ .rowbtn{justify-content:flex-end}.rowbtn .btn{flex:none}
+ .medit .rowbtn,.card>.rowbtn{margin-top:8px}
+ #s-quick .card,#s-search .card{max-width:760px}
+ #clist,#qres,#vItems{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+ #clist .case,#qres .case,#vItems .case{margin:0}#clist>p,#qres>p,#vItems>p{grid-column:1/-1}
+ .tile:hover,.choice:hover{border-color:var(--pri2)}
+ #kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#kinds .choice{margin:0}
+}
+.bar{height:12px;border-radius:8px;background:var(--line);overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--yes)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:16px;margin-top:8px}.kv span{color:var(--muted)}
+.vm{border:1.5px solid var(--line);border-radius:10px;padding:12px;margin-bottom:8px;background:#fff}
+.vm.rm{opacity:.6}.vm.rm .nm{text-decoration:line-through}.vm.ch{border-color:var(--pri2);background:#f3f8fe}
+.vm .top{display:flex;gap:10px;align-items:flex-start}.vm .nm{font-weight:700;font-size:17px;flex:1}
+.vm .ids{font-size:15px;line-height:1.6;margin-top:4px}.vm .ids b{letter-spacing:.5px}
+.flag{font-size:14px;border-radius:8px;padding:8px 10px;margin-top:6px;line-height:1.4;background:var(--chkbg);color:var(--chk)}.flag.r{background:var(--nobg);color:var(--no)}
+#vActs{position:sticky;bottom:56px;background:var(--bg);padding:4px 0 8px}
+@media (min-width:900px){#vActs{bottom:0}#vMem{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}.vm{margin:0}}
+@media (max-width:480px){nav button{font-size:13px;padding:13px 2px}}
+</style>
+</head>
+<body>
+<header><div class="ttl"><b>P/South · SP Connection Check</b><small id="info">Connecting…</small></div>
+<nav><button class="on" data-s="home">🏠 Home</button><button data-s="search">🔍 Search</button><button data-s="cases">📁 Cases</button><button data-s="verify">✅ Verify</button></nav></header>
+<main>
+
+<!-- ================= HOME ================= -->
+<section class="scr on" id="s-home">
+<button class="tile" onclick="startCase()"><div class="ic">📝</div><div><b>New application</b><span>Enter a case and its members, check them, then save</span></div></button>
+<button class="tile" onclick="go('quick')"><div class="ic">👤</div><div><b>Check one person</b><span>Quick answer at the counter. Nothing is saved.</span></div></button>
+<button class="tile" onclick="go('search')"><div class="ic">🔍</div><div><b>Search records</b><span>By name, Aadhaar, case no., CCN…</span></div></button>
+<button class="tile" onclick="go('cases')"><div class="ic">📁</div><div><b>Saved cases</b><span>See cases and update their status</span></div></button>
+<button class="tile" onclick="go('verify')"><div class="ic">✅</div><div><b>Check old cases with paper files</b><span>जुन्या केस एक-एक करून कागदी फाईलशी तपासा</span></div></button>
+<div class="card help" style="margin-top:4px;line-height:1.7"><b>What the colours mean</b><br>
+🔴 <b>Red</b>: already has a connection. Do not give another.<br>
+🟡 <b>Yellow</b>: something to check by hand.<br>
+🟢 <b>Green</b>: not found in records. Can be considered.</div>
+</section>
+
+<!-- ================= NEW CASE ================= -->
+<section class="scr" id="s-case">
+<div class="steps" id="steps"></div>
+
+<div id="w1">
+<div class="card" id="photoCard" style="display:none">
+<h2>📷 Fill from a photo <small style="font-weight:400;font-size:14px">(optional)</small></h2>
+<p class="help">Take a photo of the statement page. The AI fills in this form and the members, and you check everything afterwards.</p>
+<div class="rowbtn">
+<label class="btn" style="margin:0;font-size:16px">📷 Take photo<input type="file" accept="image/*" capture="environment" style="display:none" onchange="addPhotos(event)"></label>
+<label class="btn sec" style="margin:0;font-size:16px">🖼 Gallery<input type="file" accept="image/*" multiple style="display:none" onchange="addPhotos(event)"></label>
+</div>
+<div class="thumbs" id="thumbs"></div>
+<button class="btn green" id="readBtn" style="display:none" onclick="readAI()">🤖 Read the photo and fill the form</button>
+</div>
+
+<div class="card">
+<h2>Step 1 · Case details</h2>
+<p class="help">Copy these from the application file.</p>
+<label>What are you entering?</label>
+<div id="kinds"></div>
+<div class="two"><div><label>Case No <small>e.g. P/S-SP-220</small></label><input id="caseNo" autocomplete="off"></div>
+<div><label>Date of application</label><input id="date" type="date"></div></div>
+<div class="two"><div><label>Locality <small>(required)</small></label><select id="loc" onchange="if(this.value==='__new')newLoc()"></select></div>
+<div><label>Address <small>room no., gully, society</small></label><input id="addr" autocomplete="off"></div></div>
+<div id="ccnBox" style="display:none"><label>CCN / Folio no.</label><input id="ccn" placeholder="PS*0012345" autocomplete="off"></div>
+<div id="pageNote"></div>
+<div id="e1"></div>
+<button class="btn" onclick="toStep(2)">Next: add members ▶</button>
+</div>
+</div>
+
+<div id="w2" style="display:none">
+<div class="card">
+<h2>Step 2 · Members</h2>
+<p class="help">Add every person named in the application. Enter the Aadhaar whenever it is on the paper: it is the surest way to catch repeats.</p>
+<div id="mlist"></div>
+<div id="medit"></div>
+<button class="btn sec" id="addBtn" onclick="openMember(-1)">➕ Add a member</button>
+<div id="e2"></div>
+<div class="rowbtn"><button class="btn sec" onclick="toStep(1)">◀ Back</button><button class="btn" onclick="runCheck()">Check all ▶</button></div>
+</div>
+</div>
+
+<div id="w3" style="display:none">
+<div class="card">
+<h2>Step 3 · Result</h2>
+<p class="help">Each person was compared with all old records and saved cases.</p>
+<div class="big3" id="big3"></div>
+<div id="results"></div>
+<div class="rowbtn"><button class="btn sec" onclick="toStep(2)">◀ Fix details</button><button class="btn" onclick="toStep(4)">Next: save ▶</button></div>
+</div>
+</div>
+
+<div id="w4" style="display:none">
+<div class="card">
+<h2>Step 4 · Save</h2>
+<div id="sumCase"></div>
+<label class="tick" style="font-weight:400"><input type="checkbox" id="compared">I have compared every name and number with the original paper.</label>
+<label>Checked by</label><input id="verifiedBy" autocomplete="off">
+<div id="e4"></div>
+<div class="rowbtn"><button class="btn sec" onclick="toStep(3)">◀ Back</button><button class="btn green" onclick="save()">💾 Save</button></div>
+</div>
+</div>
+
+<div id="w5" style="display:none">
+<div class="card" style="text-align:center">
+<div style="font-size:54px">✅</div><h2>Saved</h2><p class="help" id="doneMsg"></p>
+<button class="btn" onclick="startCase()">📝 Enter the next case</button>
+<button class="btn sec" onclick="go('home')">🏠 Home</button>
+</div>
+</div>
+</section>
+
+<!-- ================= QUICK CHECK ================= -->
+<section class="scr" id="s-quick">
+<div class="card">
+<h2>👤 Check one person</h2>
+<p class="help">For a quick answer at the counter. Nothing is saved.</p>
+<label>Name</label><input id="qName" autocomplete="off">
+<label>Aadhaar <small>(gives the surest answer)</small></label><input id="qAad" inputmode="numeric" maxlength="14" oninput="aadHint(this,'qAadH')"><div class="hint" id="qAadH"></div>
+<label>Locality applying from <small>(optional)</small></label><select id="qLoc"></select>
+<button class="btn" onclick="quickCheck()">Check</button>
+<div id="qRes" style="margin-top:12px"></div>
+</div>
+</section>
+
+<!-- ================= SEARCH ================= -->
+<section class="scr" id="s-search">
+<div class="card"><h2>🔍 Search records</h2>
+<p class="help">Type a name, full Aadhaar, last 4 digits of Aadhaar, case no., CCN, ration or electricity no.</p>
+<input id="q" onkeydown="if(event.key==='Enter')doSearch()" autocomplete="off">
+<button class="btn" onclick="doSearch()">Search</button>
+<div id="qres" style="margin-top:12px"></div></div>
+</section>
+
+<!-- ================= CASES ================= -->
+<section class="scr" id="s-cases">
+<div class="card"><h2>📁 Saved cases</h2>
+<p class="help">Latest first. Change the status as the case moves on. When you choose <b>Connection given</b>, its members count as connection holders in all future checks.</p>
+<div id="clist"></div></div>
+</section>
+
+<!-- ================= VERIFY OLD CASES ================= -->
+<section class="scr" id="s-verify">
+<div id="vHome">
+<div class="card"><h2>✅ Check old cases with paper files</h2>
+<p class="help">Open the paper file and compare. If it is the same press <b>OK</b>. If something is wrong, correct it and save.<br>कागदी फाईल उघडा आणि स्क्रीनवरील माहितीशी जुळवा. बरोबर असेल तर OK, चूक असेल तर दुरुस्त करून Save करा.</p>
+<div id="vProg"></div>
+<div class="two"><div><label>Locality</label><select id="vLoc" onchange="vList()"></select></div>
+<div><label>Which records</label><select id="vType" onchange="vList()"><option value="">All</option><option value="E">Existing connections</option><option value="A">Applications</option></select></div></div>
+<button class="btn green" onclick="vNext()">Start: next unchecked case ▶</button>
+</div>
+<div class="card"><h3 style="margin-top:0">Paper file already in hand?</h3>
+<p class="help">Type the number on the file, e.g. <b>220</b>, or a CCN or a name. / फाईलवरील नंबर टाका.</p>
+<input id="vQ" onkeydown="if(event.key==='Enter')vList()" autocomplete="off">
+<div class="rowbtn"><button class="btn sec" onclick="vList()">Find the case</button></div>
+<label>Or show</label><select id="vSt" onchange="$('vQ').value='';vList()"><option value="">Not checked yet</option><option value="ASIDE">Kept aside (paper not found / doubt)</option><option value="DONE">Checked</option></select>
+<div id="vItems" style="margin-top:12px"></div></div>
+</div>
+<div id="vCase" style="display:none"></div>
+</section>
+</main>
+
+<div id="busy"><div id="busyTxt"></div></div>
+<div id="setup" style="display:none;position:fixed;inset:0;background:var(--bg);z-index:21;align-items:center;justify-content:center;padding:16px">
+<div class="card" style="width:100%;max-width:480px"><h2>🔗 Connect the app (admin, one time)</h2>
+<div id="sForm"><p class="help">Staff: please open the full link given by the office.<br>स्टाफ: ऑफिसने दिलेली पूर्ण लिंक उघडा.<br><br>Admin: paste the app link from Apps Script (Deploy → Manage deployments → Web app URL).</p>
+<input id="sUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"><div id="sErr"></div><button class="btn" style="width:100%" onclick="saveSetup()">Connect</button></div>
+<div id="sDone" style="display:none"><p class="help"><b>Give this link to the staff.</b> They need only this link and the PIN.<br>ही लिंक स्टाफला द्या.</p><input id="sLink" readonly><button class="btn" id="sCopy" style="width:100%" onclick="copyLink()">Copy the staff link</button><button class="btn sec" style="width:100%" onclick="$('setup').style.display='none';showLogin()">Open the app</button></div>
+</div></div>
+<div id="login" style="display:none;position:fixed;inset:0;background:var(--bg);z-index:20;align-items:center;justify-content:center;padding:16px">
+<div class="card" style="width:100%;max-width:420px">
+<div style="font-size:40px;text-align:center">💧</div>
+<h2 style="text-align:center">P/South · SP Connection Check</h2>
+<p class="help" style="text-align:center">Sign in once on this phone or computer.</p>
+<label>Your name</label><input id="lName" autocomplete="name" onkeydown="if(event.key==='Enter')$('lPin').focus()">
+<label>Office PIN</label><input id="lPin" type="password" inputmode="numeric" autocomplete="off" onkeydown="if(event.key==='Enter')doLogin()">
+<div id="lErr"></div>
+<button class="btn" style="width:100%" onclick="doLogin()">Open the app</button>
+<p class="help" style="margin-top:12px;text-align:center">Ask the office for the PIN. Your name is recorded with every case you save.</p>
+</div></div>
+
+<script>
+let INFO={locs:[],statuses:[]},PH=[],MEM=[],RES=null,STEP=1,KIND="A",EDIT=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const digits=s=>String(s??"").replace(/\D/g,"");
+const whyTxt=w=>[].concat(w||[]).join(", ");
+const VD=[[0,1,2,3,4,5,6,7,8,9],[1,2,3,4,0,6,7,8,9,5],[2,3,4,0,1,7,8,9,5,6],[3,4,0,1,2,8,9,5,6,7],[4,0,1,2,3,9,5,6,7,8],[5,9,8,7,6,0,4,3,2,1],[6,5,9,8,7,1,0,4,3,2],[7,6,5,9,8,2,1,0,4,3],[8,7,6,5,9,3,2,1,0,4],[9,8,7,6,5,4,3,2,1,0]];
+const VP=[[0,1,2,3,4,5,6,7,8,9],[1,5,7,6,2,8,3,0,9,4],[5,8,0,3,7,9,6,1,4,2],[8,9,1,6,0,4,3,5,2,7],[9,4,5,3,1,2,6,8,7,0],[4,2,8,6,5,7,3,9,0,1],[2,7,9,3,8,0,6,4,1,5],[7,0,4,6,9,1,3,2,5,8]];
+function aadValid(a){a=digits(a);if(a.length!==12||/^[01]/.test(a))return false;let c=0;[...a].reverse().forEach((x,i)=>{c=VD[c][VP[i%8][+x]]});return c===0}
+const fmtAad=a=>digits(a).replace(/(\d{4})(?=\d)/g,"$1 ");
+function aadHint(el,hid){const d=digits(el.value),h=$(hid);
+ if(!d){el.className="";h.className="hint";h.textContent="";return}
+ if(d.length<12){el.className="";h.className="hint";h.textContent=d.length+" of 12 digits";return}
+ const ok=aadValid(d);el.className=ok?"good":"bad";h.className="hint "+(ok?"good":"bad");
+ h.textContent=ok?"✓ Valid Aadhaar number":"✗ Not a valid Aadhaar number. Check the copy in the file."}
+const isoToDMY=s=>{const m=String(s||"").match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?`${m[3]}.${m[2]}.${m[1]}`:String(s||"")};
+const dmyToISO=s=>{const m=String(s||"").trim().match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);return m?`${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`:""};
+function busy(t){$("busyTxt").textContent=t||"";$("busy").style.display=t?"flex":"none"}
+const IN_GOOGLE=typeof google!=="undefined"&&!!google.script,SRV_KEY="spapp_server_v1";
+const srvUrl=id=>"https://script.google.com/macros/s/"+id+"/exec",srvId=t=>{const m=/\/s\/([\w-]{20,})\/exec/.exec(t)||/^#?(?:app=)?([\w-]{20,})$/.exec(String(t).trim());return m?m[1]:""};
+// The staff link ends with #app=... so nothing about the office sheet is written in the public file.
+function readStaffLink(){if(IN_GOOGLE)return;const n=srvId(location.hash),o=localStorage.getItem(SRV_KEY);if(!n||n===o)return;
+ if(o&&!confirm("This link connects the app to a DIFFERENT office sheet. Continue only if the office gave you this new link."))return;
+ localStorage.setItem(SRV_KEY,n);if(o)localStorage.removeItem("spapp_login_v1")}
+function showSetup(){busy();$("login").style.display="none";$("setup").style.display="flex"}
+function saveSetup(){const id=srvId($("sUrl").value);if(!id){$("sErr").innerHTML='<div class="err">This is not the app link. It must start with https://script.google.com/macros/s/ and end with /exec</div>';return}
+ localStorage.setItem(SRV_KEY,id);location.hash="app="+id;$("sForm").style.display="none";$("sDone").style.display="block";$("sLink").value=location.href}
+function copyLink(){$("sLink").select();(navigator.clipboard?navigator.clipboard.writeText($("sLink").value):Promise.reject()).catch(()=>document.execCommand("copy")).then(()=>$("sCopy").textContent="✓ Copied")}
+readStaffLink();
+const AUTH_KEY="spapp_login_v1";let AUTH=JSON.parse(localStorage.getItem(AUTH_KEY)||"null");
+function call(fn,...args){return new Promise((ok,bad)=>{
+ if(!AUTH){showLogin();bad(new Error("Please sign in with the office PIN."));return}
+ const fail=e=>{let m=e&&e.message||String(e);
+  if(/WRONG_PIN|LOCKED/.test(m)){if(/WRONG_PIN/.test(m)){localStorage.removeItem(AUTH_KEY);AUTH=null}showLogin(m.replace(/^.*?(WRONG_PIN|LOCKED):\s*/,""))}
+  bad(new Error(m.replace(/^.*?(WRONG_PIN|LOCKED):\s*/,"")))};
+ if(IN_GOOGLE)google.script.run.withSuccessHandler(ok).withFailureHandler(fail).api(AUTH.pin,AUTH.name,fn,args);
+ else webCall(fn,args).then(ok,fail)})}
+// Opened as a normal website: talk to the Google Sheet app without any Google sign-in (no cookies are sent).
+async function webCall(fn,args){const id=localStorage.getItem(SRV_KEY);if(!id){showSetup();throw new Error("The app is not connected yet.")}
+ let r,t;try{r=await fetch(srvUrl(id),{method:"POST",credentials:"omit",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({pin:AUTH.pin,name:AUTH.name,fn,args})});t=await r.text()}
+ catch(e){throw new Error("Cannot reach the Google Sheet. Check the internet and try again. If you were saving, first look whether it was already saved.")}
+ let j;try{j=JSON.parse(t)}catch(e){throw new Error("The Google Sheet app did not answer correctly. Admin: deploy a new version with Execute as = Me and Who has access = Anyone.")}
+ if(j.err!==undefined)throw new Error(j.err);return j.ok}
+function showLogin(msg){busy();$("login").style.display="flex";$("lErr").innerHTML=msg?`<div class="err">${esc(msg)}</div>`:"";
+ if(AUTH)$("lName").value=AUTH.name;else if(!$("lName").value)$("lName").value=localStorage.getItem("spapp_name")||"";setTimeout(()=>($("lName").value?$("lPin"):$("lName")).focus(),100)}
+async function doLogin(){const name=$("lName").value.replace(/\s+/g," ").trim(),pin=$("lPin").value.trim();
+ if(name.length<2){$("lErr").innerHTML='<div class="err">Please enter your name.</div>';return}
+ if(!pin){$("lErr").innerHTML='<div class="err">Please enter the office PIN.</div>';return}
+ AUTH={name,pin};$("lErr").innerHTML='<p class="help">Checking…</p>';
+ try{await call("getInfo");localStorage.setItem(AUTH_KEY,JSON.stringify(AUTH));localStorage.setItem("spapp_name",name);$("login").style.display="none";$("lPin").value="";loadInfo()}
+ catch(e){if(!$("lErr").innerHTML.includes("err"))$("lErr").innerHTML=`<div class="err">${esc(e.message)}</div>`}}
+function signOut(){if(!confirm("Sign out from this device?"))return;localStorage.removeItem(AUTH_KEY);AUTH=null;showLogin()}
+function err(id,msg){$(id).innerHTML=msg?`<div class="err">${msg}</div>`:"";if(msg)$(id).scrollIntoView({behavior:"smooth",block:"center"})}
+
+// ---------- navigation ----------
+function go(s){document.querySelectorAll(".scr").forEach(x=>x.classList.toggle("on",x.id==="s-"+s));
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.s===s||((s==="case"||s==="quick")&&b.dataset.s==="home")));
+ window.scrollTo(0,0);if(s==="cases")loadCases();if(s==="verify")vHome()}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+ if($("s-case").classList.contains("on")&&STEP<5&&(MEM.length||$("caseNo").value)&&!confirm("Leave this case? What you typed will be lost."))return;if(!vLeave())return;go(b.dataset.s)});
+
+// ---------- new case ----------
+const KINDS=[["A","New application","Received now, to be checked"],["O","Old application","From the previous staff's files"],["E","Existing connection","A connection already given (CCN list)"]];
+function renderKinds(){$("kinds").innerHTML=KINDS.map(([k,b,s])=>`<button type="button" class="choice ${k===KIND?"on":""}" onclick="KIND='${k}';renderKinds()"><b>${k===KIND?"● ":"○ "}${b}</b><span>${s}</span></button>`).join("");$("ccnBox").style.display=KIND==="E"?"block":"none"}
+function startCase(){PH=[];MEM=[];RES=null;EDIT=null;KIND="A";["caseNo","date","addr","ccn"].forEach(id=>$(id).value="");$("loc").value="";$("thumbs").innerHTML="";$("readBtn").style.display="none";
+ $("medit").innerHTML="";$("pageNote").innerHTML="";$("compared").checked=false;["e1","e2","e4"].forEach(i=>err(i,""));renderKinds();go("case");toStep(1)}
+function toStep(n){
+ if(n===2&&STEP===1){if(!$("loc").value||$("loc").value==="__new"){err("e1","Please choose the <b>locality</b>.");return}err("e1","")}
+ if(n===4&&!RES)return;
+ STEP=n;for(let i=1;i<=5;i++)$("w"+i).style.display=i===n?"block":"none";
+ $("steps").style.display=n===5?"none":"flex";
+ $("steps").innerHTML=["Case","Members","Result","Save"].map((t,i)=>`<div class="${i+1<n?"done":i+1===n?"now":""}">${i+1<n?"✓ ":""}${t}</div>`).join("");
+ if(n===2){renderMembers();if(!MEM.length&&EDIT===null)openMember(-1)}
+ if(n===4)renderSummary();window.scrollTo(0,0)}
+
+// ---------- members ----------
+function renderMembers(){
+ $("mlist").innerHTML=MEM.map((m,i)=>EDIT===i?"":`<div class="mrow"><div class="n">${i+1}</div><div class="t"><b>${esc(m.name)}</b><span>${m.aad?(aadValid(m.aad)?"Aadhaar "+fmtAad(m.aad):"<span style='color:var(--no)'>⚠ Aadhaar not valid: "+fmtAad(m.aad)+"</span>"):"No Aadhaar entered"}${m.note?"<br><span style='color:var(--chk)'>⚠ AI was not sure: "+esc(m.note)+"</span>":""}</span></div>
+  <button class="btn small sec" onclick="openMember(${i})">Edit</button></div>`).join("");
+ $("addBtn").style.display=EDIT===null?"block":"none"}
+function openMember(i){if(EDIT!==null&&!closeMember(true))return;EDIT=i;const m=i>=0?MEM[i]:{name:"",aad:"",ra:"",el:"",mob:"",elig:"",rem:""};
+ const more=!!(m.ra||m.el||m.mob||m.elig||m.rem);
+ $("medit").innerHTML=`<div class="medit"><h3 style="margin-top:0">${i>=0?"Edit member "+(i+1):"Member "+(MEM.length+1)}</h3>
+ <div class="two"><div><label>Full name</label><input id="fName" value="${esc(m.name)}" autocomplete="off"></div>
+ <div><label>Aadhaar number <small>12 digits</small></label><input id="fAad" inputmode="numeric" maxlength="14" value="${esc(fmtAad(m.aad))}" oninput="aadHint(this,'fAadH')"><div class="hint" id="fAadH"></div></div></div>
+ <button class="btn link" onclick="this.style.display='none';$('fMore').style.display='block'" style="${more?"display:none":""}">➕ More details (ration card, electricity, mobile…)</button>
+ <div id="fMore" style="${more?"":"display:none"}">
+ <div class="two"><div><label>Ration card no.</label><input id="fRa" value="${esc(m.ra)}" autocomplete="off"></div>
+ <div><label>Electricity bill / consumer no.</label><input id="fEl" inputmode="numeric" value="${esc(m.el)}" autocomplete="off"></div>
+ <div><label>Mobile</label><input id="fMob" inputmode="tel" value="${esc(m.mob)}" autocomplete="off"></div>
+ <div><label>Eligibility written on the statement</label><select id="fElig">${["","Eligible","Not Eligible"].map(x=>`<option ${x===m.elig?"selected":""} value="${x}">${x||"– not written –"}</option>`).join("")}</select></div></div>
+ <label>Remarks</label><input id="fRem" value="${esc(m.rem)}" autocomplete="off"></div>
+ <div id="fErr"></div>
+ <div class="rowbtn">${i>=0?`<button class="btn sec" style="border-color:var(--no);color:var(--no)" onclick="delMember()">🗑 Remove</button>`:MEM.length?`<button class="btn sec" onclick="EDIT=null;$('medit').innerHTML='';renderMembers()">Cancel</button>`:""}
+ <button class="btn" onclick="closeMember()">✓ Done</button></div></div>`;
+ aadHint($("fAad"),"fAadH");renderMembers();setTimeout(()=>{const f=$("fName");if(f)f.focus()},50)}
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&EDIT!==null&&e.target.closest&&e.target.closest(".medit")&&e.target.tagName==="INPUT"){e.preventDefault();closeMember()}});
+function closeMember(silent){const name=$("fName").value.replace(/\s+/g," ").trim(),aad=digits($("fAad").value);
+ if(!name){if(silent&&!aad){EDIT=null;$("medit").innerHTML="";return true}$("fErr").innerHTML='<div class="err">Please enter the name.</div>';return false}
+ if(aad&&aad.length!==12){$("fErr").innerHTML='<div class="err">Aadhaar must have 12 digits. Or leave it empty.</div>';return false}
+ const v={name,aad,ra:$("fRa").value.trim(),el:digits($("fEl").value),mob:digits($("fMob").value),elig:$("fElig").value,rem:$("fRem").value.trim()};
+ if(EDIT>=0){const old=MEM[EDIT];v.note=(old.name===v.name&&old.aad===v.aad)?old.note:"";MEM[EDIT]=v}else MEM.push(v);
+ RES=null;EDIT=null;$("medit").innerHTML="";renderMembers();err("e2","");return true}
+function delMember(){if(!confirm("Remove this member?"))return;MEM.splice(EDIT,1);EDIT=null;RES=null;$("medit").innerHTML="";renderMembers()}
+
+// ---------- check ----------
+async function runCheck(){
+ if(EDIT!==null&&!closeMember(true))return;
+ if(!MEM.length){err("e2","Add at least one member.");return}
+ busy("Checking every member against the records…");
+ try{const res=await call("checkMembers",{loc:$("loc").value,date:$("date").value},MEM.map(m=>({name:m.name,aad:m.aad,ra:m.ra,el:m.el})));
+  const cnt=f=>MEM.reduce((o,m)=>{const k=f(m);if(k)o[k]=(o[k]||0)+1;return o},{});
+  const ca=cnt(m=>m.aad.length===12?m.aad:""),cr=cnt(m=>digits(m.ra).length>=5?digits(m.ra):""),ce=cnt(m=>m.el.length>=8?m.el:"");
+  res.forEach((c,i)=>{const m=MEM[i];c.inside=[];
+   if(m.aad&&!aadValid(m.aad))c.inside.push("The Aadhaar entered is not a valid number. Check it against the Aadhaar copy in the file.");
+   if(ca[m.aad]>1)c.inside.push("The same Aadhaar is entered twice in this case.");
+   if(cr[digits(m.ra)]>1)c.inside.push("Same ration card as another member of this case (same household counted twice?).");
+   if(ce[m.el]>1)c.inside.push("Same electricity no. as another member of this case.");
+   if(c.inside.length&&c.cls==="YES")c.cls="CHECK";
+   c.save=c.cls!=="NO"});
+  RES=res;busy();renderResults();toStep(3)}
+ catch(e){busy();err("e2",esc(e.message))}}
+
+function explain(c,loc){const k=c.key||{},where=k.loc?" at "+esc(k.loc):"",ref=esc(k.ref||""),conn=k.type==="E";let head,why="",todo="";
+ switch(c.code){
+  case"MULTI":head=`🔴 Already has ${c.ccns.length} connections`;why=`Found as a member of: <b>${c.ccns.map(esc).join(", ")}</b>.`;todo="Do not give another connection. This person is already in more than one connection; report it to the senior.";break;
+  case"CONN":head="🔴 Already has a connection";why=`Same person found in connection <b>${ref}</b>${where}.`;todo="Do not give another connection. If the person says they have shifted, the old connection must first be closed or their name removed from it.";break;
+  case"NEAR_CONN":head="🔴 Very likely already has a connection";why=`<b>${esc(k.name)}</b> (Aadhaar ${esc(k.a4)}) holds connection <b>${ref}</b>${where}. The Aadhaar entered differs by only one digit and the name is similar.`;todo="Compare with the Aadhaar copy in the file. If it matches the record, this person already has a connection.";break;
+  case"NEAR":head=`🟡 Aadhaar almost matches ${conn?"a connection holder":"an earlier applicant"}`;why=`<b>${esc(k.name)}</b> (Aadhaar ${esc(k.a4)}), ${conn?"connection":"case"} <b>${ref}</b>${where}. Only one digit is different.`;todo="Check the Aadhaar copy in the file: is one of the two numbers written wrongly?";break;
+  case"MOVED":head="🟡 Applied earlier from another locality";why=`Earlier at <b>${(c.movedFrom||[]).map(esc).join(", ")}</b>${c.gapMonths!==null?` (${c.gapMonths} month${c.gapMonths===1?"":"s"} ago)`:""}, now applying from <b>${esc(loc)}</b>.`;
+   todo=(c.gapMonths!==null&&c.gapMonths<12?"<b>Less than a year ago, so the address may be temporary.</b> ":"")+"Ask for proof of the new address (rent agreement, a new electricity bill: check its date). Find out what happened to the earlier application, and do a site visit.";break;
+  case"APPLIED":head="🟡 Applied before";why=`Found in case <b>${ref}</b>${k.dt?" dated "+esc(k.dt):""}${where}.`;todo="Find out what happened to that application. If it was sanctioned or is still pending, do not accept a second one.";break;
+  case"FAMILY":head="🟡 Same document used by someone else";why=`Same ${/Ration/.test(whyTxt(k.why))?"ration card":"electricity no."} as <b>${esc(k.name)}</b> (${conn?"connection":"case"} ${ref}${where}).`;todo="Probably the same household. Check whether the household already has a connection.";break;
+  case"SIMILAR":head="🟡 Similar name found";why=`<b>${esc(k.name)}</b>, ${conn?"connection":"case"} ${ref}${where}.`;todo="Compare with the Aadhaar copy to see whether it is the same person.";break;
+  default:head="🟢 New: not found in records";why="No matching name, Aadhaar, ration card or electricity no."}
+ if(c.code==="NEW"&&c.inside.length){head="🟡 Check the details";why=""}
+ return {head,why,todo}}
+
+function resultCard(c,m,i,loc,withSave){const e=explain(c,loc),n=c.matches.length+(c.more||0);
+ return `<div class="res ${c.cls}"><div class="head">${e.head}</div>
+ <div class="who">${i!==null?(i+1)+". ":""}<b>${esc(m.name)}</b>${m.aad?" · "+fmtAad(m.aad):""}</div>
+ ${e.why?`<div class="why">${e.why}</div>`:""}
+ ${c.inside.map(x=>`<div class="why">⚠ ${esc(x)}</div>`).join("")}
+ ${e.todo?`<div class="todo"><b>What to do:</b> ${e.todo}</div>`:""}
+ ${c.matches.length?`<button class="btn link" onclick="const d=this.nextElementSibling,o=d.style.display==='none';d.style.display=o?'block':'none';this.textContent=(o?'▾ Hide':'▸ Show')+' the ${n} matching record(s)'">▸ Show the ${n} matching record(s)</button>
+ <div class="matches" style="display:none">${c.matches.map(x=>`<div><b>${esc(x.name)}</b> ${x.a4?"· "+esc(x.a4):""}<br><span class="tag ${x.type==="E"?"E":""}">${x.type==="E"?"Connection":"Application"}</span>${esc(x.ref)} ${esc(x.dt)} · ${esc(x.loc)}<br><span style="color:var(--muted)">Matched by: ${esc(whyTxt(x.why))}${x.addr?" · "+esc(x.addr):""}${x.rem?" · "+esc(x.rem):""}</span></div>`).join("")}</div>`:""}
+ ${withSave?`<label class="save"><input type="checkbox" ${c.save?"checked":""} onchange="RES[${i}].save=this.checked">${c.cls==="NO"?"Save anyway, to record this attempt":"Save this person"}</label>`:""}
+ </div>`}
+function renderResults(){const k={NO:0,CHECK:0,YES:0};RES.forEach(c=>k[c.cls]++);
+ $("big3").innerHTML=`<div class="r"><b>${k.NO}</b>🔴 Has connection</div><div class="y"><b>${k.CHECK}</b>🟡 Check</div><div class="g"><b>${k.YES}</b>🟢 New</div>`;
+ $("results").innerHTML=RES.map((c,i)=>resultCard(c,MEM[i],i,$("loc").value,true)).join("")}
+
+// ---------- save ----------
+function renderSummary(){const yes=MEM.filter((m,i)=>RES[i].save),no=MEM.filter((m,i)=>!RES[i].save);
+ $("sumCase").innerHTML=`<div class="list"><div><b>Type:</b> ${esc(KINDS.find(k=>k[0]===KIND)[1])}</div><div><b>Case No:</b> ${esc($("caseNo").value||"–")} · <b>Date:</b> ${esc(isoToDMY($("date").value)||"–")}</div>
+ <div><b>Locality:</b> ${esc($("loc").value)}${$("addr").value?" · "+esc($("addr").value):""}</div>
+ <div><b>Will be saved (${yes.length}):</b> ${yes.map(m=>esc(m.name)).join(", ")||"none"}</div>
+ ${no.length?`<div><b>Not saved (${no.length}):</b> ${no.map(m=>esc(m.name)).join(", ")}</div>`:""}</div>`;
+ if(!$("verifiedBy").value&&INFO.user&&INFO.user!=="unknown")$("verifiedBy").value=INFO.user}
+async function save(){const keep=MEM.map((m,i)=>({m,c:RES[i]})).filter(x=>x.c.save);
+ if(!keep.length){err("e4","No one is ticked for saving. Go back and tick the people to save.");return}
+ const bad=keep.filter(x=>x.m.aad&&!aadValid(x.m.aad));
+ if(bad.length){err("e4",`The Aadhaar of <b>${bad.map(x=>esc(x.m.name)).join(", ")}</b> is not valid. Go back to Members and correct it from the copy in the file, or leave it empty.`);return}
+ if(!$("compared").checked){err("e4","Please tick the box to confirm you compared everything with the paper.");return}
+ if(!$("verifiedBy").value.trim()){err("e4","Please enter who checked it.");return}
+ err("e4","");busy("Saving…");
+ try{const r=await call("saveCase",{kind:KIND,caseNo:$("caseNo").value.trim(),date:isoToDMY($("date").value),loc:$("loc").value,addr:$("addr").value.trim(),ccn:$("ccn").value.trim(),
+   verifiedBy:$("verifiedBy").value.trim(),source:PH.length&&INFO.aiReady?"App – photo (AI read)":"App – typed",
+   members:keep.map(({m,c})=>({name:m.name,aad:m.aad,ra:m.ra,el:m.el,mob:m.mob,elig:m.elig,rem:m.rem,verdict:c.verdict}))});
+  busy();$("doneMsg").innerHTML=`${r.saved} member(s) of case <b>${esc($("caseNo").value||"(no case no.)")}</b> are now in the database. Future checks will include them.`;
+  MEM=[];RES=null;toStep(5);loadInfo()}
+ catch(e){busy();err("e4",esc(e.message))}}
+
+// ---------- quick check ----------
+async function quickCheck(){const name=$("qName").value.trim(),aad=digits($("qAad").value);
+ if(!name&&!aad){$("qRes").innerHTML='<div class="err">Enter a name or an Aadhaar number.</div>';return}
+ if(aad&&aad.length!==12){$("qRes").innerHTML='<div class="err">Aadhaar must have 12 digits.</div>';return}
+ busy("Checking…");
+ try{const [c]=await call("checkMembers",{loc:$("qLoc").value},[{name,aad,ra:"",el:""}]);
+  c.inside=aad&&!aadValid(aad)?["The Aadhaar entered is not a valid number. Check it against the Aadhaar card."]:[];if(c.inside.length&&c.cls==="YES")c.cls="CHECK";
+  busy();$("qRes").innerHTML=resultCard(c,{name:name||"(no name)",aad},null,$("qLoc").value||"this locality",false)}
+ catch(e){busy();$("qRes").innerHTML=`<div class="err">${esc(e.message)}</div>`}}
+
+// ---------- photos (shown only when an AI key is set) ----------
+function shrink(file){return new Promise((ok,bad)=>{const img=new Image();img.onload=()=>{const M=2000,s=Math.min(1,M/Math.max(img.width,img.height));
+ const c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+ const url=c.toDataURL("image/jpeg",0.85);ok({mime:"image/jpeg",data:url.split(",")[1],url})};img.onerror=()=>bad(new Error("Cannot open this photo"));img.src=URL.createObjectURL(file)})}
+function showThumbs(){$("thumbs").innerHTML=PH.map((p,i)=>`<div style="position:relative"><img src="${p.url}"><button class="btn small sec" style="position:absolute;top:2px;right:2px;padding:0 7px" onclick="PH.splice(${i},1);showThumbs()">✕</button></div>`).join("");$("readBtn").style.display=PH.length?"block":"none"}
+async function addPhotos(e){const fs=[...e.target.files];e.target.value="";busy("Preparing photo…");try{for(const f of fs)PH.push(await shrink(f))}catch(x){alert(x.message)}busy();showThumbs()}
+function guessLoc(t){t=String(t||"").toLowerCase();if(!t)return "";
+ const words=t.replace(/[^a-z ]/g," ").split(/\s+/).filter(w=>w.length>3);
+ let best="",score=0;INFO.locs.forEach(l=>{const lw=l.toLowerCase().replace(/[^a-z ]/g," ").split(/\s+/).filter(w=>w.length>3&&w!=="nagar");const s=lw.filter(w=>words.some(x=>x.startsWith(w.slice(0,5)))).length;if(s>score){score=s;best=l}});return best}
+async function readAI(){busy("The AI is reading the page… (up to a minute)");
+ try{const out=await call("aiRead",PH.map(p=>({mime:p.mime,data:p.data})),"");
+  if(!$("caseNo").value)$("caseNo").value=out.case_no||"";if(!$("date").value)$("date").value=dmyToISO(out.case_date);
+  if(!$("addr").value)$("addr").value=[out.address,out.locality_written].filter(Boolean).join(", ");
+  if(!$("loc").value)$("loc").value=guessLoc((out.address||"")+" "+(out.locality_written||"")+" "+(out.page_notes||""));
+  if(!$("ccn").value)$("ccn").value=out.ccn||"";
+  $("pageNote").innerHTML=out.page_notes?`<div class="note">📄 Note from the page: ${esc(out.page_notes)}</div>`:"";
+  let n=0;(out.members||[]).forEach(m=>{const nm=String(m.name||"").trim();if(nm){n++;MEM.push({name:nm,aad:digits(m.aadhaar),ra:m.ration_card||"",el:digits(m.electricity_no),mob:digits(m.mobile),elig:/not/i.test(m.eligibility)?"Not Eligible":/elig/i.test(m.eligibility)?"Eligible":"",rem:m.remarks||"",note:m.uncertain||""})}});
+  busy();alert(`The AI found ${n} member(s). Check the case details here, then press "Next" to check each member.`)}
+ catch(e){busy();alert(e.message)}}
+
+// ---------- localities ----------
+function fillLocs(){const opts='<option value="">– choose –</option>'+INFO.locs.map(l=>`<option>${esc(l)}</option>`).join("");
+ const a=$("loc").value,b=$("qLoc").value;
+ $("loc").innerHTML=opts+'<option value="__new">➕ Add a new locality…</option>';$("qLoc").innerHTML=opts;
+ $("loc").value=INFO.locs.includes(a)?a:"";$("qLoc").value=INFO.locs.includes(b)?b:""}
+async function newLoc(){const n=(prompt("Name of the new locality.\nCheck the list first, so the same place is not added twice with a different spelling.","")||"").trim();
+ if(!n){$("loc").value="";return}
+ busy("Adding locality…");try{const r=await call("addLocality",n);INFO.locs=r.locs;fillLocs();$("loc").value=r.name;busy()}catch(e){busy();$("loc").value="";alert(e.message)}}
+
+// ---------- search & cases ----------
+async function doSearch(){const q=$("q").value.trim();if(q.length<2)return;$("qres").innerHTML='<p class="help">Searching…</p>';
+ try{const r=await call("searchPeople",q);
+  $("qres").innerHTML=r.length?`<p class="help">${r.length}${r.length===100?"+":""} record(s) found</p>`+r.map(x=>`<div class="case"><b>${esc(x.name)}</b> ${x.a4?"· "+esc(x.a4):""}<br><span class="tag ${x.type==="E"?"E":""}">${x.type==="E"?"Connection":"Application"}</span>${esc(x.ref)} ${esc(x.dt)}<br>${esc(x.loc)}${x.addr?" · "+esc(x.addr):""}${x.elig?"<br>"+esc(x.elig):""}${x.rem?" · "+esc(x.rem):""}</div>`).join(""):'<p class="help">Nothing found.</p>'}
+ catch(e){$("qres").innerHTML=`<div class="err">${esc(e.message)}</div>`}}
+async function loadCases(){$("clist").innerHTML='<p class="help">Loading…</p>';
+ try{const r=await call("listCases",50);
+  $("clist").innerHTML=r.length?r.map(c=>`<div class="case"><b>${esc(c.caseNo||c.ccn||"(no case no.)")}</b> · ${esc(c.date)}<br>${esc(c.loc)}${c.addr?" · "+esc(c.addr):""}
+   <div style="margin:6px 0">${c.members.map(m=>esc(m.name)).join(", ")}</div><span style="color:var(--muted);font-size:13px">Added by ${esc(c.addedBy)} on ${esc(c.addedOn)}</span>
+   ${c.kind==="E"?`<div style="margin-top:6px"><span class="tag E">Existing connection</span></div>`:`<label>Status</label><select onchange="setSt('${esc(c.id)}',this.value)">${INFO.statuses.map(s=>`<option ${s===c.status?"selected":""}>${esc(s)}</option>`).join("")}</select>`}</div>`).join(""):'<p class="help">No cases saved yet.</p>'}
+ catch(e){$("clist").innerHTML=`<div class="err">${esc(e.message)}</div>`}}
+async function setSt(id,s){let ccn="";if(s==="Connection given")ccn=prompt("Connection given. Enter the CCN number (you can also add it later):","")||"";
+ busy("Saving status…");try{await call("setStatus",id,s,ccn.trim());busy();loadCases()}catch(e){busy();alert(e.message)}}
+
+// ---------- check old cases with the paper files ----------
+let V=null,VSKIP=[],VEDIT=null,VCASE=false;
+const OUT=[["Connection given","Connection was given","कनेक्शन दिले आहे"],["Rejected","Rejected / cancelled","नामंजूर / रद्द"],["Pending","Still pending","प्रलंबित"],["Not written in file","Not written in the file","फाईलमध्ये लिहिलेले नाही"]];
+const vF=()=>({loc:$("vLoc").value,type:$("vType").value});
+function vDirty(){vKeep();return !!V&&(VEDIT!==null||JSON.stringify([V.f,V.ms,V.add])!==V.orig)}
+function vLeave(){if($("s-verify").classList.contains("on")&&vDirty()&&!confirm("This case is not saved. Leave it?"))return false;V=null;VEDIT=null;return true}
+function vHome(){V=null;VEDIT=null;$("vCase").style.display="none";$("vHome").style.display="block";
+ const old=$("vLoc").value;$("vLoc").innerHTML='<option value="">All localities</option>'+INFO.locs.map(l=>`<option ${l===old?"selected":""}>${esc(l)}</option>`).join("");vList()}
+function vProg(c){$("vProg").innerHTML=`<b>${c.done} of ${c.total} cases checked</b>${c.aside?` · ${c.aside} kept aside`:""} · by you: ${c.mine}<div class="bar"><i style="width:${100*c.done/Math.max(1,c.total)}%"></i></div>`}
+async function vList(){$("vItems").innerHTML='<p class="help">Loading…</p>';
+ try{const r=await call("verifyList",{...vF(),q:$("vQ").value,st:$("vSt").value});vProg(r.counts);
+  $("vItems").innerHTML=(r.items.length?`<p class="help">${r.found} case(s)${r.found>r.items.length?", first "+r.items.length+" shown":""}</p>`:'<p class="help">No case found.</p>')+r.items.map(s=>`<button class="case" style="width:100%;text-align:left;font:inherit;font-size:14.5px;cursor:pointer" onclick="vOpen('${esc(s.gid)}')"><b>${esc(vTitle(s))}</b> ${s.st==="DONE"?'<span class="tag" style="background:var(--yesbg);color:var(--yes)">✓ Checked</span>':s.st==="ASIDE"?'<span class="tag" style="background:var(--chkbg);color:var(--chk)">Kept aside</span>':""}<br>${esc([s.date,s.n+" members",s.loc].filter(Boolean).join(" · "))}${s.addr?"<br>"+esc(s.addr.slice(0,90)):""}${s.st?`<br><span style="color:var(--muted)">${esc(s.by)}, ${esc(s.on)}${s.note?": "+esc(s.note):""}</span>`:""}</button>`).join("")}
+ catch(e){$("vItems").innerHTML=`<div class="err">${esc(e.message)}</div>`}}
+const vTitle=s=>s.type==="E"?"Connection "+(s.ccn||"(no CCN)"):(s.caseNo||"(no case no.)");
+async function vOpen(gid){busy("Opening the case…");try{const r=await call("verifyOpen",gid);busy();vShow(r)}catch(e){busy();alert(e.message)}}
+async function vNext(){busy("Finding the next case…");try{const r=await call("verifyNext",vF(),VSKIP);busy();vShow(r)}catch(e){busy();alert(e.message)}}
+function vShow(r){vProg(r.counts);VEDIT=null;VCASE=false;
+ if(!r.item){V=null;const sk=VSKIP.length;VSKIP=[];vHome();alert(sk?"No more cases here except the ones you skipped. Press Start to see them again.":"All cases in this list are checked. 🎉");return}
+ const s=r.item;V={s,c:r.counts,f:{caseNo:s.caseNo,date:s.date,ccn:s.ccn,loc:s.loc,addr:s.addr,outcome:s.outcome||(s.type==="E"?"Connection given":""),note:s.note},
+  ms:s.members.map(m=>({id:m.id,name:m.name,aad:"",noAad:false,ra:m.ra,el:m.el,vo:m.vo,elig:m.elig,rm:m.rm,rmWhy:""})),add:[]};
+ V.orig=JSON.stringify([V.f,V.ms,V.add]);$("vHome").style.display="none";$("vCase").style.display="block";vDraw();window.scrollTo(0,0)}
+function vEdited(){const o=JSON.parse(V.orig),z=f=>JSON.stringify({...f,outcome:"",note:""});return z(V.f)!==z(o[0])||JSON.stringify(V.ms)!==JSON.stringify(o[1])||V.add.length>0}
+function vKeep(){if(!V)return;["caseNo","date","ccn","loc","addr"].forEach(k=>{const e=$("v_"+k);if(e)V.f[k]=e.value.trim()});if($("v_note"))V.f.note=$("v_note").value.trim()}
+function vDraw(){const s=V.s,f=V.f,dups=s.members.filter((m,i)=>m.dup&&!V.ms[i].rm).length,x=(k,v)=>`<span>${k}</span><b>${esc(v)||"–"}</b>`;
+ $("vCase").innerHTML=`<div class="card"><button class="btn link" onclick="if(vLeave())vHome()">◀ Back to the list</button>
+ <h2>${esc(vTitle({...s,...f}))}</h2><p class="help" style="margin:0">${V.c.done} of ${V.c.total} cases checked · old list: ${esc(s.source)}</p>
+ ${s.busyBy?`<div class="note">⚠ ${esc(s.busyBy)} opened this case a few minutes ago. Ask before you change it.</div>`:""}
+ ${s.st?`<div class="note">${s.st==="DONE"?"Already checked":"Kept aside"} by ${esc(s.by)} on ${esc(s.on)}. You can still change it.</div>`:""}
+ ${VCASE?`<div class="two"><div><label>Case No</label><input id="v_caseNo" value="${esc(f.caseNo)}" autocomplete="off"></div><div><label>Date <small>dd.mm.yyyy</small></label><input id="v_date" value="${esc(f.date)}" autocomplete="off"></div>
+ <div><label>Locality</label><select id="v_loc">${[...new Set([...INFO.locs,f.loc].filter(Boolean))].map(l=>`<option ${l===f.loc?"selected":""}>${esc(l)}</option>`).join("")}</select></div><div><label>CCN / Folio</label><input id="v_ccn" value="${esc(f.ccn)}" autocomplete="off"></div></div>
+ <label>Address</label><input id="v_addr" value="${esc(f.addr)}" autocomplete="off">
+ <div class="rowbtn"><button class="btn small" style="flex:none;margin-top:10px" onclick="vKeep();VCASE=false;vDraw()">✓ Done</button></div>`
+ :`<div class="kv">${x("Case No",f.caseNo)}${x("Date",f.date)}${x("CCN / Folio",f.ccn)}${x("Locality",f.loc)}${x("Address",f.addr)}</div>
+ <button class="btn link" id="vEdCase" onclick="vKeep();VCASE=true;vDraw()">✏ Correct these details</button>`}</div>
+ <div class="card"><h3 style="margin-top:0">Members (${V.ms.filter(m=>!m.rm).length+V.add.length})</h3>
+ ${dups?`<div class="note">The old list has <b>${dups} repeated entr${dups===1?"y":"ies"}</b> of the same person in this case. / एकच नाव दोनदा आले आहे.<br><button class="btn small sec" style="margin-top:8px" onclick="vDups()">Remove the repeats</button></div>`:""}
+ <div id="vMem">${V.ms.map((m,i)=>vRow(m,i,s.members[i])).join("")}${V.add.map((m,i)=>vRow(m,"a"+i,null)).join("")}</div>
+ ${VEDIT==="new"?vForm({name:"",aad:"",ra:"",el:"",vo:"",elig:""},"new",null):`<button class="btn link" onclick="vEdit('new')">➕ Add a person who is on paper but not here</button>`}</div>
+ <div class="card"><h3 style="margin-top:0">What does the file say about the connection?</h3><p class="help">फाईलनुसार कनेक्शनचे काय झाले? This stops a second connection in future.</p>
+ <div id="vOut">${OUT.map(([k,a,b])=>`<button type="button" class="choice ${k===f.outcome?"on":""}" onclick="vKeep();V.f.outcome='${k}';vDraw()"><b>${k===f.outcome?"● ":"○ "}${a}</b><span>${b}</span></button>`).join("")}</div>
+ ${f.outcome==="Connection given"?`${VCASE?"":`<label>CCN number <small>write it if it is in the file</small></label><input id="v_ccn" value="${esc(f.ccn)}" placeholder="PS*0012345" autocomplete="off">`}<p class="help" style="margin-top:8px">From now on these members count as <b>connection holders</b>. Members marked "Not Eligible" do not.</p>`:""}
+ <label>Note <small>(needed only when you keep the case aside)</small></label><input id="v_note" value="${esc(f.note)}" placeholder="e.g. paper file not found" autocomplete="off">
+ <div id="vErr"></div></div>
+ <div id="vActs"><button class="btn green" style="width:100%" onclick="vSave('OK')">${vEdited()?"💾 Save corrections and go to next":"✓ OK, same as paper. Next"}</button>
+ <div class="rowbtn"><button class="btn sec" style="margin-top:8px;padding:11px" onclick="vSave('ASIDE')">⏸ Keep aside</button><button class="btn sec" style="margin-top:8px;padding:11px" onclick="vSkip()">Skip ▶</button></div></div>`;
+ const a=$("vAad");if(a)aadHint(a,"vAadH")}
+function vRow(m,i,o){if(VEDIT===i)return vForm(m,i,o);const id=(l,v)=>v?`${l}: <b>${esc(v)}</b><br>`:"";
+ const aad=m.aad?`Aadhaar: <b>${fmtAad(m.aad)}</b> (new)<br>`:m.noAad||!o||!o.a4?'Aadhaar: <span style="color:var(--muted)">not recorded</span><br>':`Aadhaar: <b>${o.a4.split(" / ").map(a=>"XXXX XXXX "+esc(a)).join(" / ")}</b>${o.aadBad?' <span style="color:var(--no)">⚠ wrong number, type it again from the paper</span>':""}<br>`;
+ const ch=!o||["name","ra","el","vo","elig"].some(k=>m[k]!==o[k])||m.aad||m.noAad||m.rm!==o.rm;
+ return `<div class="vm ${m.rm?"rm":""} ${ch?"ch":""}"><div class="top"><div class="nm">${typeof i==="number"?i+1:"➕"}. ${esc(m.name)}</div>${m.rm?`<button class="btn small sec" onclick="vKeep();V.ms[${i}].rm=false;vDraw()">Put back</button>`:`<button class="btn small sec" onclick="vEdit(${typeof i==="number"?i:`'${i}'`})">✏ Edit</button>`}</div>
+ ${m.rm?`<div class="ids">Removed${m.rmWhy?": "+esc(m.rmWhy):""}</div>`:`<div class="ids">${aad}${id("Ration",m.ra)}${id("Electricity",m.el)}${id("Voter ID",m.vo)}${id("Eligibility",m.elig)}${o&&o.rem?`<span style="color:var(--muted)">Old remark: ${esc(o.rem)}</span>`:""}</div>
+ ${o&&o.dup?`<div class="flag">Repeated entry of ${esc(o.dup)}</div>`:""}${o?o.also.map(a=>`<div class="flag ${a.type==="E"?"r":""}">${a.type==="E"?"🔴 Also in connection":"🟡 Also in case"} <b>${esc(a.ref)}</b>${a.dt?" dt "+esc(a.dt):""}${a.loc&&a.loc!=="Other / not stated"?", "+esc(a.loc):""} (${esc(a.why)}${a.name!==m.name?": "+esc(a.name):""})</div>`).join(""):""}`}</div>`}
+function vForm(m,i,o){const q=typeof i==="number"?i:`'${i}'`;return `<div class="medit" id="vForm"><label style="margin-top:0">Full name</label><input id="vName" value="${esc(m.name)}" autocomplete="off">
+ <label>Aadhaar number <small>${o&&o.a4?"now: XXXX XXXX "+esc(o.a4)+". Type all 12 digits only if this is wrong":"12 digits"}</small></label><input id="vAad" inputmode="numeric" maxlength="14" value="${esc(fmtAad(m.aad))}" oninput="aadHint(this,'vAadH')" autocomplete="off"><div class="hint" id="vAadH"></div>
+ ${o&&o.a4?`<label class="tick" style="font-weight:400;margin:4px 0"><input type="checkbox" id="vNo" ${m.noAad?"checked":""}>This Aadhaar does not belong to this person. Remove it.</label>`:""}
+ <div class="two"><div><label>Ration card no.</label><input id="vRa" value="${esc(m.ra)}" autocomplete="off"></div><div><label>Electricity no.</label><input id="vEl" value="${esc(m.el)}" autocomplete="off"></div>
+ <div><label>Voter ID</label><input id="vVo" value="${esc(m.vo)}" autocomplete="off"></div><div><label>Eligibility</label><select id="vElig">${[...new Set(["","Eligible","Not Eligible",m.elig])].map(e=>`<option value="${esc(e)}" ${e===m.elig?"selected":""}>${esc(e)||"– not written –"}</option>`).join("")}</select></div></div>
+ <div id="vfErr"></div><div class="rowbtn">${i==="new"?"":`<button class="btn sec" style="border-color:var(--no);color:var(--no)" onclick="vRemove(${q})">🗑 Not in paper</button>`}<button class="btn sec" onclick="VEDIT=null;vKeep();vDraw()">Cancel</button><button class="btn" onclick="vDone()">✓ Done</button></div></div>`}
+function vEdit(i){vKeep();if(VEDIT!==null&&!vDone())return;VEDIT=i;vDraw();$("vName").focus();$("vForm").scrollIntoView({block:"center"})}
+function vDone(){const i=VEDIT,name=$("vName").value.replace(/\s+/g," ").trim(),aad=digits($("vAad").value),bad=t=>{$("vfErr").innerHTML=`<div class="err">${t}</div>`;return false};
+ if(!name)return bad("Please enter the name.");if(aad&&!aadValid(aad))return bad("This Aadhaar number is not valid. Read it again from the paper, or leave it empty.");
+ const n={name,aad,noAad:!aad&&!!($("vNo")&&$("vNo").checked),ra:$("vRa").value.trim(),el:$("vEl").value.trim(),vo:$("vVo").value.trim(),elig:$("vElig").value};
+ vKeep();if(i==="new")V.add.push(n);else if(typeof i==="string")V.add[+i.slice(1)]=n;else Object.assign(V.ms[i],n);VEDIT=null;vDraw();return true}
+function vRemove(i){vKeep();if(typeof i==="string")V.add.splice(+i.slice(1),1);else{if(!confirm("Remove this person from the case? Do this only if the name is not in the paper file."))return;V.ms[i].rm=true;V.ms[i].rmWhy="Not in paper file"}VEDIT=null;vDraw()}
+function vDups(){vKeep();if(VEDIT!==null&&!vDone())return;V.s.members.forEach((m,i)=>{if(m.dup&&!V.ms[i].rm){V.ms[i].rm=true;V.ms[i].rmWhy="Repeated entry"}});vDraw()}
+function vSkip(){if(vDirty()&&!confirm("This case is not saved. Skip it?"))return;VSKIP.push(V.s.gid);vNext()}
+async function vSave(result){if(VEDIT!==null&&!vDone())return;vKeep();const f=V.f;
+ if(result==="ASIDE"&&!f.note){err("vErr","Write in the <b>Note</b> box why you keep it aside, e.g. paper file not found.");$("v_note").focus();return}
+ if(result==="OK"&&!f.outcome){err("vErr","Please choose what the file says about the connection.");return}
+ busy("Saving…");
+ try{const r=await call("verifySave",{gid:V.s.gid,version:V.s.version,result,...f,members:V.ms,added:V.add,filter:vF(),skip:VSKIP});busy();vShow(r)}
+ catch(e){busy();err("vErr",esc(e.message))}}
+
+// ---------- start ----------
+async function loadInfo(){try{INFO=await call("getInfo");
+ $("info").innerHTML=`${esc(INFO.user&&INFO.user!=="unknown"?INFO.user+" · ":"")}${INFO.members.toLocaleString()} records · ${INFO.cases} saved cases · <a href="#" onclick="signOut();return false" style="color:#cfe0f2">Sign out</a>`;
+ $("photoCard").style.display=INFO.aiReady?"block":"none";fillLocs()}
+ catch(e){$("info").textContent="⚠ Cannot reach the sheet: "+e.message}}
+renderKinds();if(!IN_GOOGLE&&!localStorage.getItem(SRV_KEY))showSetup();else if(AUTH)loadInfo();else showLogin();
+</script>
+</body>
+</html>
