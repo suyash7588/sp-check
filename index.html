@@ -115,12 +115,12 @@ nav button small{display:block;font-size:11px;opacity:.8;font-weight:400;margin-
 <header><div class="ttl"><b>P/South · SP Connection Check</b><small id="info">Connecting…</small></div>
 <nav><button class="on" data-s="home">🔍 Check<small>व्यक्ती तपासा</small></button><button data-s="case">📝 New<small>नवीन अर्ज</small></button><button data-s="cases">📁 Applications<small>अर्जाची स्थिती</small></button><button data-s="verify">🗂 Old files<small>जुन्या फाईल</small></button></nav></header>
 <main>
-<div id="oldSrv" class="note" style="display:none">⚠ Admin: the Google Sheet still runs the old code. Paste the new Code.gs in Apps Script and deploy a <b>New version</b>. IDN numbers can be saved only after that.</div>
+<div id="oldSrv" class="note" style="display:none">⚠ Admin: the Google Sheet still runs the old code. Paste the new Code.gs in Apps Script and deploy a <b>New version</b>. Until then IDN numbers, similar names and family suggestions may not work.</div>
 
 <!-- ================= CHECK A PERSON (first screen) ================= -->
 <section class="scr on" id="s-home">
 <div class="card"><h2>🔍 Does this person already have a connection?</h2>
-<p class="help">या व्यक्तीकडे आधीच कनेक्शन आहे का? Enter both for the surest answer. Nothing is saved.</p>
+<p class="help">या व्यक्तीकडे आधीच कनेक्शन आहे का? Type the name <b>or</b> the Aadhaar number. Both together give the surest answer. / नाव किंवा आधार, एक टाकले तरी चालेल.</p>
 <div class="two"><div><label>Full name <span class="mr">पूर्ण नाव</span></label><input id="qName" autocomplete="off" onkeydown="if(event.key==='Enter')quickCheck()"></div>
 <div><label>Aadhaar number <span class="mr">आधार क्रमांक</span></label><input id="qAad" inputmode="numeric" maxlength="14" autocomplete="off" oninput="aadHint(this,'qAadH')" onkeydown="if(event.key==='Enter')quickCheck()"><div class="hint" id="qAadH"></div></div></div>
 <div class="rowbtn"><button class="btn sec" style="flex:none;width:auto;min-width:0" onclick="clearCheck()">Clear</button><button class="btn" onclick="quickCheck()">Check</button></div>
@@ -389,11 +389,15 @@ function explain(c,loc){const k=c.key||{},where=k.loc?" at "+esc(k.loc):"",ref=e
   case"APPLIED":head="🟡 Applied before";why=`Found in case <b>${ref}</b>${k.dt?" dated "+esc(k.dt):""}${where}.`;todo="Find out what happened to that application. If it was sanctioned or is still pending, do not accept a second one.";break;
   case"FAMILY":head="🟡 Same document used by someone else";why=`Same ${/Ration/.test(whyTxt(k.why))?"ration card":"electricity no."} as <b>${esc(k.name)}</b> (${conn?"connection":"case"} ${ref}${where}).`;todo="Probably the same household. Check whether the household already has a connection.";break;
   case"SIMILAR":head="🟡 Similar name found";why=`<b>${esc(k.name)}</b>, ${conn?"connection":"case"} ${ref}${where}.`;todo="Compare with the Aadhaar copy to see whether it is the same person.";break;
+  case"KIN":head="🟡 Family may already have a connection";why="This person was not found, but people with a matching surname and father's name were. See the list below.";todo="Ask about the family and check the ration card. It is only a guess from the name.";break;
   case"PART":head="🟡 Not found, but not fully checked";break;
   default:head="🟢 New: not found in records";why="No matching name, Aadhaar, ration card or electricity no."}
  if(c.code==="NEW"&&c.inside.length){head="🟡 Check the details";why=""}
  return {head,why,todo}}
 
+const relRows=(r,rel)=>r.list.map(x=>`<div>${x.type==="E"?"🔴":"🟡"} <b>${esc(x.name)}</b>${x.a4?" · "+esc(x.a4):""}<br><span class="tag ${x.type==="E"?"E":""}">${x.type==="E"?"Connection":"Application"}</span>${esc(x.ref||"(no number)")} ${esc(x.dt)}${x.idn?" · IDN "+esc(x.idn):""} · ${esc(x.loc)}<br><span style="color:var(--muted)">${rel?"May be: ":""}${esc(x.why)}${x.addr?" · "+esc(x.addr.slice(0,80)):""}</span></div>`).join("")+(r.more?`<div style="color:var(--muted)">…and ${r.more} more. Type the full name to shorten the list.</div>`:"");
+const famBox=f=>f&&f.list.length?`<div class="why" style="margin-top:10px"><b>👪 May be from the same family</b> <span class="mr">कदाचित एकाच कुटुंबातील</span><br><span style="color:var(--muted);font-size:13px">A guess from the surname and the father's / husband's name. Not a proof.</span></div><div class="matches">${relRows(f,true)}</div>`:"";
+const simBox=r=>r&&r.list.length?`<div class="res" style="margin-top:12px"><div class="head">🔎 Similar names</div><div class="why">Suggestions: is it one of these people? <span class="mr">सुसंगत नावे: यापैकी कोणी आहे का?</span></div><div class="matches">${relRows(r,false)}</div></div>`:"";
 function resultCard(c,m,i,loc,withSave){const e=explain(c,loc),n=c.matches.length+(c.more||0);
  return `<div class="res ${c.cls}"><div class="head">${e.head}</div>
  <div class="who">${i!==null?(i+1)+". ":""}<b>${esc(m.name)}</b>${m.aad?" · "+fmtAad(m.aad):""}</div>
@@ -402,6 +406,7 @@ function resultCard(c,m,i,loc,withSave){const e=explain(c,loc),n=c.matches.lengt
  ${e.todo?`<div class="todo"><b>What to do:</b> ${e.todo}</div>`:""}
  ${c.matches.length?`<button class="btn link" onclick="const d=this.nextElementSibling,o=d.style.display==='none';d.style.display=o?'block':'none';this.textContent=(o?'▾ Hide':'▸ Show')+' the ${n} matching record(s)'">▸ Show the ${n} matching record(s)</button>
  <div class="matches" style="display:none">${c.matches.map(x=>`<div><b>${esc(x.name)}</b> ${x.a4?"· "+esc(x.a4):""}<br><span class="tag ${x.type==="E"?"E":""}">${x.type==="E"?"Connection":"Application"}</span>${esc(x.ref)} ${esc(x.dt)} · ${esc(x.loc)}<br><span style="color:var(--muted)">Matched by: ${esc(whyTxt(x.why))}${x.addr?" · "+esc(x.addr):""}${x.rem?" · "+esc(x.rem):""}</span></div>`).join("")}</div>`:""}
+ ${famBox(c.family)}
  ${withSave?`<label class="save"><input type="checkbox" ${c.save?"checked":""} onchange="RES[${i}].save=this.checked;saveLabel()">${c.cls==="NO"&&!OLDF?"Save anyway, to record this attempt":"Save this person"}</label>`:""}
  </div>`}
 function renderResults(){const k={NO:0,CHECK:0,YES:0};RES.forEach(c=>k[c.cls]++);
@@ -430,17 +435,18 @@ const recCard=x=>`<div class="case"><b>${esc(x.name)}</b> ${x.a4?"· "+esc(x.a4)
 const recList=r=>r.length?`<p class="help">${r.length}${r.length===100?"+":""} record(s) found</p>`+r.map(recCard).join(""):'<p class="help">Nothing found.</p>';
 function clearCheck(){["qName","qAad","q"].forEach(i=>$(i).value="");aadHint($("qAad"),"qAadH");$("qRes").innerHTML=$("oRes").innerHTML="";$("qName").focus()}
 async function quickCheck(){const name=$("qName").value.replace(/\s+/g," ").trim(),aad=digits($("qAad").value),bad=t=>{$("qRes").innerHTML=`<div class="err">${t}</div>`};
- if(!name&&!aad)return bad("Enter a name or an Aadhaar number.");if(aad&&aad.length!==12)return bad("Aadhaar must have 12 digits.");
+ if(!name&&!aad)return bad("Enter a name or an Aadhaar number.");if(aad&&aad.length!==12&&!(aad.length===4&&!name))return bad("Aadhaar must have 12 digits (or type only the last 4 digits, without a name).");
  if(/\d/.test(name))return bad("Type only the name here. For a number use the search below.");
  busy("Checking…");
  try{
-  if(!aad&&!name.includes(" ")){const r=await call("searchPeople",name);busy();$("qRes").innerHTML='<div class="note">Only one word was typed, so this is a list and not an answer. Type the full name or the Aadhaar number.</div>'+recList(r);return}
-  const [c]=await call("checkMembers",{loc:""},[{name,aad,ra:"",el:""}]);c.inside=[];
+  if(!name&&aad.length===4||!aad&&!name.includes(" ")&&!(INFO.version>=6)){const r=await call("searchPeople",name||aad);busy();$("qRes").innerHTML=`<div class="note">${name?"Only one word was typed":"Only 4 digits were typed"}, so this is a list and not an answer.</div>`+recList(r);return}
+  const c=INFO.version>=6?await call("checkPerson",name,aad):(await call("checkMembers",{loc:""},[{name,aad,ra:"",el:""}]))[0],sim=c.similar||{list:[]};c.inside=[];
+  if(!aad&&!name.includes(" ")){busy();$("qRes").innerHTML='<div class="note">Only one word was typed, so this is a list and not an answer. Add the father\'s name and surname. / वडिलांचे नाव आणि आडनाव पण टाका.</div>'+(simBox(sim)||'<p class="help">No similar name found.</p>');return}
   if(aad&&!aadValid(aad))c.inside.push("The Aadhaar entered is not a valid number. Check it against the Aadhaar card.");
-  if(!name&&c.cls==="YES")c.inside.push("Type the name also. Many old records have no Aadhaar number and can be found only by name.");
-  if(!aad&&c.cls==="YES")c.inside.push("Checked by name only. Ask for the Aadhaar number, because old records may spell the name differently.");
+  if(!name&&c.cls==="YES")c.inside.push("This Aadhaar number is not in the records. Many old records have no Aadhaar, so type the name also.");
+  if(!aad&&c.cls==="YES")c.inside.push(sim.list.length?"This exact name is not in the records, but similar names are. See the list below.":"No such name and no similar name. Ask for the Aadhaar number to be sure.");
   if(c.inside.length&&c.cls==="YES"){c.cls="CHECK";c.code="PART"}
-  busy();$("qRes").innerHTML=resultCard(c,{name:name||"(no name)",aad},null,"",false)+(name&&c.cls!=="NO"?'<button class="btn sec" onclick="checkToNew()">📝 Start a new application with this person</button>':"")}
+  busy();$("qRes").innerHTML=resultCard(c,{name:name||(c.found?c.found+" (name in the record)":"(no name typed)"),aad},null,"",false)+simBox(sim)+(name&&c.cls!=="NO"?'<button class="btn sec" onclick="checkToNew()">📝 Start a new application with this person</button>':"")}
  catch(e){busy();bad(esc(e.message))}}
 function checkToNew(){const m={name:$("qName").value.replace(/\s+/g," ").trim(),aad:digits($("qAad").value),ra:"",el:"",mob:"",elig:"",rem:""};startCase();MEM=[m]}
 
@@ -586,7 +592,7 @@ async function vSave(result){if(VEDIT!==null&&!vDone())return;vKeep();const f=V.
 // ---------- start ----------
 async function loadInfo(){try{INFO=await call("getInfo");
  $("info").innerHTML=`${esc(INFO.user&&INFO.user!=="unknown"?INFO.user+" · ":"")}${INFO.members.toLocaleString()} records · <a href="#" onclick="signOut();return false" style="color:#cfe0f2">Sign out</a>`;
- $("photoCard").style.display=INFO.aiReady?"block":"none";const nw=INFO.version>=5;$("oldSrv").style.display=nw?"none":"block";document.querySelectorAll(".idnF").forEach(x=>x.style.display=nw?"block":"none");fillLocs()}
+ $("photoCard").style.display=INFO.aiReady?"block":"none";const nw=INFO.version>=5;$("oldSrv").style.display=INFO.version>=6?"none":"block";document.querySelectorAll(".idnF").forEach(x=>x.style.display=nw?"block":"none");fillLocs()}
  catch(e){$("info").textContent="⚠ Cannot reach the sheet: "+e.message}}
 renderKinds();if(!IN_GOOGLE&&!localStorage.getItem(SRV_KEY))showSetup();else if(AUTH)loadInfo();else showLogin();
 </script>
